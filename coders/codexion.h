@@ -2,7 +2,7 @@
 # define CODEXION_H
 
 #include <unistd.h>
-#include <stdlib.h.h>
+#include <stdlib.h>
 #include <pthread.h>
 #include <string.h>
 #include <sys/time.h>
@@ -79,5 +79,21 @@ typedef struct s_sim
 
 
 // function prototypes
+long	now_ms(void);
+void	log_state(t_sim *sim, int id, const char *msg);
+int		sim_stopped(t_sim *sim);
+
+int		pq_init(t_pqueue *pq, int cap);
+void	pg_push(t_pqueue *pq, t_entry e);
+t_entry	pq_peek(t_pqueue *pq);
+void	pq_pop(t_pqueue *pq);
+void	pq_free(t_pqueue *pq);
+
+int		init_sim(t_sim *sim, int ac, char **av);
+void	free_sim(t_sim *sim);
+void	acquire_dongle(t_dongle *d, t_coder *c, t_sim *sim, long key);
+void	release_dongle(t_dongle *d, t_sim *sim);
+void	*coder_thread(void *arg);
+void	*monitor_thread(void *arg);
 
 #endif
