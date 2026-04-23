@@ -89,6 +89,9 @@ t_entry	pq_peek(t_pqueue *pq);
 void	pq_pop(t_pqueue *pq);
 void	pq_free(t_pqueue *pq);
 
+void    sift_up(t_pqueue *pq, int i);
+void    sift_down(t_pqueue *pq, int i);
+
 int		init_sim(t_sim *sim, int ac, char **av);
 void	free_sim(t_sim *sim);
 void	acquire_dongle(t_dongle *d, t_coder *c, t_sim *sim, long key);
