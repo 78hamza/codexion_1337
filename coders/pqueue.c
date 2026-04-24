@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   pqueue.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hbouzian <hbouzian@student.42.fr>          +#+  +:+       +#+        */
+/*   By: hamzabouzian <hamzabouzian@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 09:46:10 by hbouzian          #+#    #+#             */
-/*   Updated: 2026/04/24 09:46:36 by hbouzian         ###   ########.fr       */
+/*   Updated: 2026/04/24 17:30:25 by hamzabouzia      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ int	pq_init(t_pqueue *pq, int cap)
 	return (0);
 }
 
-void	pg_push(t_pqueue *pq, t_entry e)
+void	pq_push(t_pqueue *pq, t_entry e)
 {
 	pq->heap[pq->size] = e;
 	sift_up(pq, pq->size);
