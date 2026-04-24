@@ -1,7 +1,18 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   pqueue.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: hbouzian <hbouzian@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/04/24 09:46:10 by hbouzian          #+#    #+#             */
+/*   Updated: 2026/04/24 09:46:36 by hbouzian         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "codexion.h"
 
-
-int		pq_init(t_pqueue *pq, int cap)
+int	pq_init(t_pqueue *pq, int cap)
 {
 	pq->heap = malloc(sizeof(t_pqueue));
 	if (!pq->heap)
