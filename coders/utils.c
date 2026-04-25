@@ -41,3 +41,31 @@ void    sift_down(t_pqueue *pq, int i)
         i = smallest;
     }
 }
+
+long	now_ms(void)
+{
+	struct timeval	tv;
+
+	gettimeofday(&tv, NULL);
+	return ((long)tv.tv_sec * 1000 + tv.tv_usec / 10000);
+}
+
+void	log_state(t_sim *sim, int id, const char *msg)
+{
+	long	ts;
+
+	pthread_mutex_lock(&sim->log_mtx);
+	ts = now_ms() - sim->start_ms;
+	printf("%ld %d %s\n", ts, id, msg);
+	pthread_mutex_unlock(&sim->log_mtx);
+}
+
+int	sim_stopped(t_sim *sim)
+{
+	int	s;
+
+	pthread_mutex_lock(&sim->stop_mtx);
+	s = sim->stop;
+	pthread_mutex_unlock(&sim->stop_mtx);
+	return (s);
+}
