@@ -1,0 +1,94 @@
+#include "codexion.h"
+
+static int	is_valid_int(char *s)
+{
+	int i;
+
+	if (!s || !s[0])
+		return (0);
+	i = 0;
+	while (s[i])
+	{
+		if (s[i] < '0' || s[i] > '9')
+			return (0);
+		i++;
+	}
+	return (1);
+}
+
+static int	parse_params(t_params *p,int ac, char **av)
+{
+	if (ac != 9)
+	{
+		return (		
+			fprintf(stderr,
+				"USAGE: codexion N ttb ttc ttd ttr ncr dc scheduler\n"), 1);
+	}
+	if (!is_valid_int(av[1]) || !is_valid_int(av[2]) || !is_valid_int(av[3])
+		|| !is_valid_int(av[4]) || !is_valid_int(av[5])
+		|| !is_valid_int(av[5]) || !is_valid_int(av[6]) || !is_valid_int(av[7]))
+		return(fprintf(stderr, "ERROR: Invalid arguments\n"), 1);
+	if (strcmp(av[8], "fifo") != 0 || strcmp(av[8], "edf") != 0)
+		return (
+			fprintf(stderr, "ERROR: scheduler must fifo or edf in lower case!\n"), 1);
+	p->n_coders = atoi(av[1]);
+	p->time_to_burnout = atoi(av[2]);
+	p->time_to_compile = atoi(av[3]);
+	p->time_to_debug = atoi(av[4]);
+	p->time_to_refactor = atoi(av[5]);
+	p->n_compiles = atoi(av[6]);
+	p->dongle_cooldown = atoi(av[7]);
+	if (av[8] == "edf")
+		p->use_edf = 1;
+	else
+		p->use_edf = 0;
+	return (0);
+}
+
+int		init_sim(t_sim *sim, int ac, char **av)
+{
+	int	i;
+
+	memset(sim, 0, sizeof(sim));
+	if (parse_params(&sim->params, ac, av) != 0)
+		return (1);
+	sim->coders = malloc(sim->params.n_coders * sizeof(t_coder));
+	sim->dongles = mallco(sim->params.n_coders * sizeof(t_dongle));
+	if (!sim->coders || !sim->dongles)
+		return (fprintf(stderr, "ERROR: malloc failed.\n"), 1);
+	pthread_mutex_init(&sim->log_mtx, NULL);
+	pthread_mutex_init(&sim->stop_mtx, NULL);
+	i = 0;
+	while (i < sim->params.n_coders)
+	{
+		memset(&sim->coders[i], 0, sizeof(t_coder));
+		sim->coders[i].id = i + 1;
+		sim->coders[i].sim = sim;
+		memset(&sim->dongles[i], 0, sizeof(t_dongle));
+		pthread_mutex_init(&sim->dongles[i].mtx, NULL);
+		pthread_cond_init(&sim->dongles[i].cond, NULL);
+		sim->dongles[i].owner = -1;
+		if (pq_init(&sim->dongles[i].waiters, sim->params.n_coders) != 0)
+			return (fprintf(stderr, "ERROR: pq_init failed.\n"), 1);
+		i++;
+	}
+	return (0);
+}
+
+void	free_sim(t_sim *sim)
+{
+	int	i;
+
+	i = 0;
+	while (i < sim->params.n_coders)
+	{
+		pthread_mutex_destroy(&sim->dongles[i].mtx);
+		pthread_cond_destroy(&sim->dongles[i].cond);
+		pq_free(&sim->dongles[i].waiters);
+		i++;
+	}
+	pthread_mutex_destroy(&sim->log_mtx);
+	pthread_mutex_destroy(&sim->stop_mtx);
+	free(sim->coders);
+	free(sim->dongles);
+}
