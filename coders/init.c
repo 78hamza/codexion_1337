@@ -45,6 +45,13 @@ static int	parse_params(t_params *p,int ac, char **av)
 	return (0);
 }
 
+static void	sim_coder_init(t_sim *sim, int *idx)
+{
+	sim->coders[*idx].id = *idx + 1;
+	sim->coders[*idx].sim = sim;
+	return ;
+}
+
 int		init_sim(t_sim *sim, int ac, char **av)
 {
 	int	i;
@@ -62,8 +69,7 @@ int		init_sim(t_sim *sim, int ac, char **av)
 	while (i < sim->params.n_coders)
 	{
 		memset(&sim->coders[i], 0, sizeof(t_coder));
-		sim->coders[i].id = i + 1;
-		sim->coders[i].sim = sim;
+		sim_coder_init(sim, &i);
 		memset(&sim->dongles[i], 0, sizeof(t_dongle));
 		pthread_mutex_init(&sim->dongles[i].mtx, NULL);
 		pthread_cond_init(&sim->dongles[i].cond, NULL);
