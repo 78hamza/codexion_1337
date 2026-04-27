@@ -42,12 +42,12 @@ static void do_compile(t_coder *c)
     get_dongle_indices(c, &first, &second);
     key = get_key(c);
     acquire_dongle(&sim->dongles[first], c, sim, key);
-    if (sim_stopped)
+    if (sim_stopped(sim))
         return ;
     if (first != second)
     {
         acquire_dongle(&sim->dongles[second], c, sim, key);
-        if (sim_stopped)
+        if (sim_stopped(sim))
         {
             release_dongle(&sim->dongles[second], sim);
             release_dongle(&sim->dongles[first], sim);
@@ -72,11 +72,11 @@ void	*coder_thread(void *arg)
     while (!sim_stopped(sim))
     {
         do_compile(c);
-        if (sim_stopped)
+        if (sim_stopped(sim))
             break ;
         log_state(sim, c->id, "is debugging");
         usleep(sim->params.time_to_debug * 1000);
-        if (sim_stopped)
+        if (sim_stopped(sim))
             break ;
         log_state(sim, c->id, "is refactoring");
         usleep(sim->params.time_to_refactor * 1000);

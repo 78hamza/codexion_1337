@@ -38,9 +38,9 @@ static int	parse_params(t_params *p,int ac, char **av)
 	p->time_to_refactor = atoi(av[5]);
 	p->n_compiles = atoi(av[6]);
 	p->dongle_cooldown = atoi(av[7]);
-	if (av[8] == "edf")
+	if (strcmp(av[8], "edf") == 0)
 		p->use_edf = 1;
-	else
+	else if (strcmp(av[8], "fifo") == 0)
 		p->use_edf = 0;
 	return (0);
 }
@@ -56,11 +56,11 @@ int		init_sim(t_sim *sim, int ac, char **av)
 {
 	int	i;
 
-	memset(sim, 0, sizeof(sim));
+	memset(sim, 0, sizeof(t_sim));
 	if (parse_params(&sim->params, ac, av) != 0)
 		return (1);
 	sim->coders = malloc(sim->params.n_coders * sizeof(t_coder));
-	sim->dongles = mallco(sim->params.n_coders * sizeof(t_dongle));
+	sim->dongles = malloc(sim->params.n_coders * sizeof(t_dongle));
 	if (!sim->coders || !sim->dongles)
 		return (fprintf(stderr, "ERROR: malloc failed.\n"), 1);
 	pthread_mutex_init(&sim->log_mtx, NULL);

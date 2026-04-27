@@ -17,7 +17,7 @@ static int  i_am_head(t_dongle *d, t_coder *c)
 {
     if (d->waiters.size == 0)
         return 0;
-    return (pq_peek((&d->waiters)->heap).coder_id == c->id);
+    return (pq_peek(&d->waiters).coder_id == c->id);
 }
 
 static int  cooldown_finished(t_dongle *d, t_sim *sim)
@@ -29,11 +29,11 @@ static int  cooldown_finished(t_dongle *d, t_sim *sim)
 
 static void make_deadline(struct timespec *ts, long ms)
 {
-    struct timeval *tv;
+    struct timeval tv;
 
 	gettimeofday(&tv, NULL);
-	ts->tv_sec = tv->tv_sec + (tv->tv_usec / 1000 + ms) / 1000;
-	ts->tv_nsec = ((tv->tv_usec / 1000 + ms) % 1000) * 1000000;
+	ts->tv_sec = tv.tv_sec + (tv.tv_usec / 1000 + ms) / 1000;
+	ts->tv_nsec = ((tv.tv_usec / 1000 + ms) % 1000) * 1000000;
 }
 void	acquire_dongle(t_dongle *d, t_coder *c, t_sim *sim, long key)
 {
