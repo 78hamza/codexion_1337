@@ -28,7 +28,7 @@ static int	parse_params(t_params *p,int ac, char **av)
 		|| !is_valid_int(av[4]) || !is_valid_int(av[5])
 		|| !is_valid_int(av[5]) || !is_valid_int(av[6]) || !is_valid_int(av[7]))
 		return(fprintf(stderr, "ERROR: Invalid arguments\n"), 1);
-	if (strcmp(av[8], "fifo") != 0 || strcmp(av[8], "edf") != 0)
+	if (strcmp(av[8], "fifo") != 0 && strcmp(av[8], "edf") != 0)
 		return (
 			fprintf(stderr, "ERROR: scheduler must fifo or edf in lower case!\n"), 1);
 	p->n_coders = atoi(av[1]);
