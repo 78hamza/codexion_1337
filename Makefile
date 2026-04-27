@@ -1,30 +1,30 @@
-NAME 	= codexion
-CC 		= cc
-CFLAGS 	= -Wall -Wextra -Werror
-SRCDIR 	= coders
-SRC 	= $(SRCDIR)/main.c		\
-		  $(SRCDIR)/init.c		\
-		  $(SRCDIR)/dongle.c	\
-		  $(SRCDIR)/monitor.c	\
-		  $(SRCDIR)/pqueue.c	\
-		  $(SRCDIR)/logger.c	\
-		  $(SRCDIR)/utils.c		\
-OBJ = $(SRC:.c=.o)
+NAME     = codexion
+CC       = cc
+CFLAGS   = -Wall -Wextra -Werror -pthread
+SRCDIR   = coders
+SRCS     = $(SRCDIR)/main.c    \
+           $(SRCDIR)/init.c    \
+           $(SRCDIR)/utils.c   \
+           $(SRCDIR)/pqueue.c  \
+           $(SRCDIR)/dongle.c  \
+           $(SRCDIR)/coder.c   \
+           $(SRCDIR)/monitor.c
+OBJS     = $(SRCS:.c=.o)
 
-all = $(NAME)
+all:      $(NAME)
 
-$(NAME): $(OBJ)
-	$(CC) $(CFLAGS) -o $(NAME)
+$(NAME): $(OBJS)
+	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
 
 $(SRCDIR)/%.o: $(SRCDIR)/%.c $(SRCDIR)/codexion.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ)
+	rm -f $(OBJS)
 
-fclean: clean
+fclean:   clean
 	rm -f $(NAME)
 
-re:	fclean all
+re:       fclean all
 
-.PHONY: all clean fclean re
+.PHONY:   all clean fclean re
