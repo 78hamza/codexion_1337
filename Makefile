@@ -1,4 +1,5 @@
 NAME     = codexion
+TEST	 = test.sh
 CC       = cc
 CFLAGS   = -Wall -Wextra -Werror -pthread
 SRCDIR   = coders
@@ -18,6 +19,9 @@ $(NAME): $(OBJS)
 
 $(SRCDIR)/%.o: $(SRCDIR)/%.c $(SRCDIR)/codexion.h
 	$(CC) $(CFLAGS) -c $< -o $@
+
+run_test: $(NAME)
+	./$(TEST)
 
 clean:
 	rm -f $(OBJS)
