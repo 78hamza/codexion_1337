@@ -14,7 +14,7 @@ OBJS     = $(SRCS:.c=.o)
 all:      $(NAME)
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
+	$(CC) $(CFLAGS) -fsanitize=address -g $(OBJS) -o $(NAME)
 
 $(SRCDIR)/%.o: $(SRCDIR)/%.c $(SRCDIR)/codexion.h
 	$(CC) $(CFLAGS) -c $< -o $@

@@ -55,6 +55,7 @@ static void do_compile(t_coder *c)
         }
     }
     log_state(sim, c->id, "is compiling");
+    c->last_compile_start = now_ms();
     usleep(sim->params.time_to_compile * 1000);
     c->compile_count++;
     if (first != second)
