@@ -104,3 +104,29 @@ This means no two adjacent can deadlock, if coder N holds dongle `i` waiting for
 
 with exactly one coder, `left == right == 0`, both indices point to the same dongle. Attempting to acquire it twice causes an instant deadlock. The is a `first != second` guard in `do_compile`: when indices are equal, the coder aquires once and skips the seconds acquisation entirely.
 
+### Starvation prevention
+
+Under FIFO schedulling, requests are served in strict arrival order via the min-heap keyed on `request_timestamp`. A coder that has been waiting longer always has a smaller key and is guaranted to be served before any later arrival.
+
+Under EDF schedulling, the coder with the earliest burnout deadline (`last_compile_time + time_to_burnout`) is served first, This prioritize the most urgent coder and prevent burnout under feasible parametres. Once a coder is enquented, its key does not change, later arrivals with an earlier deadline will naturally sort above it only if theyare genually more urgent.
+
+### Cooldown headling
+
+After a codeer releases a dongle, `released_at = now_ms()` is stamped immediatly. Any waiting coder checks `now_ms() - released_at >= dongle_cooldown` before taking the dongle. This check happens inside `acquire_dongle`'s wait loop under the dongle mutex, preventing any race between the cooldown check and the acquisation.
+
+A dongle that has never been released has `released_at == 0`, which makes the cooldown check always return true, so freshly initialized dongles are immediately available.
+
+When `dongle_cooldown == 0`, the check `now_ms() - 0 >= 0` is always true, so the cooldown is effectively disabled.
+
+### Precise burnout detection
+
+A dedicated monitor thread loops every 1ms and check for each coder:
+
+```c
+elapsed = now_ms() + coder[i].last_compile_start;
+if (elapsed > time_to_burnout) -> burnout
+```
+
+The `last_compile_start` field is updated to `now_ms()` inside `do_compile`, after acquiring both dongle and before calling `usleep`. This means the burnout clock resets at the exact moment compiling begins, not when waiting starts, not after sleeping.
+
+The 1ms monitor interval guarentees detection within 1ms of the actual deadline under normal system load, well within the 10ms requirement.
