@@ -89,4 +89,18 @@ make re     # fclean + build
 
 ### Deadlock prevention (Coffman conditions)
 
-Deadlock requires four conditions to hold simultaneously: mutual exclusion, hold and wait, no preemption, and circular wait.
+Deadlock requires four conditions to hold simultaneously: mutual exclusion, hold and wait, no preemption, and circular wait. The implementation elimninates circular wait by enforcing a **global acquisation order**: each coder always acquires the lower-index dongle first, regadless of which side it sites on physically.
+
+```c
+left = coder->id - 1;
+right = coder->id % n_coders;
+first = (left < right) ? left: right; // always lower index first
+second = (left < right) ? right: left;
+```
+
+This means no two adjacent can deadlock, if coder N holds dongle `i` waiting for dongle `i + 1`, coder N + 1 will also try to acquire `i` first, so one of tem will get both and proceed.
+
+### 1-coder edge case
+
+with exactly one coder, `left == right == 0`, both indices point to the same dongle. Attempting to acquire it twice causes an instant deadlock. The is a `first != second` guard in `do_compile`: when indices are equal, the coder aquires once and skips the seconds acquisation entirely.
+
