@@ -1,8 +1,20 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   init.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: hbouzian <hbouzian@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/05/01 18:24:19 by hbouzian          #+#    #+#             */
+/*   Updated: 2026/05/01 18:26:09 by hbouzian         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "codexion.h"
 
 static int	is_valid_int(char *s)
 {
-	int i;
+	int	i;
 
 	if (!s || !s[0])
 		return (0);
@@ -16,7 +28,7 @@ static int	is_valid_int(char *s)
 	return (1);
 }
 
-static int	parse_params(t_params *p,int ac, char **av)
+static int	parse_params(t_params *p, int ac, char **av)
 {
 	if (ac != 9)
 	{
@@ -27,10 +39,11 @@ static int	parse_params(t_params *p,int ac, char **av)
 	if (!is_valid_int(av[1]) || !is_valid_int(av[2]) || !is_valid_int(av[3])
 		|| !is_valid_int(av[4]) || !is_valid_int(av[5])
 		|| !is_valid_int(av[5]) || !is_valid_int(av[6]) || !is_valid_int(av[7]))
-		return(fprintf(stderr, "ERROR: Invalid arguments\n"), 1);
+		return (fprintf(stderr, "ERROR: Invalid arguments\n"), 1);
 	if (strcmp(av[8], "fifo") != 0 && strcmp(av[8], "edf") != 0)
 		return (
-			fprintf(stderr, "ERROR: scheduler must fifo or edf in lower case!\n"), 1);
+			fprintf(stderr,
+			"ERROR: scheduler must fifo or edf in lower case!\n"), 1);
 	p->n_coders = atoi(av[1]);
 	p->time_to_burnout = atoi(av[2]);
 	p->time_to_compile = atoi(av[3]);
@@ -52,7 +65,7 @@ static void	sim_coder_init(t_sim *sim, int *idx)
 	return ;
 }
 
-int		init_sim(t_sim *sim, int ac, char **av)
+int	init_sim(t_sim *sim, int ac, char **av)
 {
 	int	i;
 
