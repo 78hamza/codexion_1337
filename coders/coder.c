@@ -31,6 +31,19 @@ static void get_dongle_indices(t_coder *c, int *first, int *second)
     }
 }
 
+void	release_dongles(t_sim *sim, int *first, int *second)
+{
+	release_dongle(&sim->dongles[*second], sim);
+	release_dongle(&sim->dongles[*first], sim);
+}
+
+void	update_and_sleep(t_coder *c, t_sim *sim)
+{
+	c->last_compile_start = now_ms();
+	c->compile_count++;
+	usleep(sim->params.time_to_compile * 1000);
+}
+
 static void do_compile(t_coder *c)
 {
     t_sim   *sim;
@@ -49,15 +62,12 @@ static void do_compile(t_coder *c)
         acquire_dongle(&sim->dongles[second], c, sim, key);
         if (sim_stopped(sim))
         {
-            release_dongle(&sim->dongles[second], sim);
-            release_dongle(&sim->dongles[first], sim);
+            release_dongles(sim, &first, &second);
             return ;
         }
     }
     log_state(sim, c->id, "is compiling");
-    c->last_compile_start = now_ms();
-    usleep(sim->params.time_to_compile * 1000);
-    c->compile_count++;
+    update_and_sleep(c, sim);
     if (first != second)
         release_dongle(&sim->dongles[second], sim);
     release_dongle(&sim->dongles[first], sim);

@@ -27,7 +27,6 @@ void	*monitor_thread(void *arg)
 {
 	t_sim	*sim;
 	int		i;
-	long	elapside;
 
 	sim = (t_sim *)arg;
 	while (!sim_stopped(sim))
@@ -40,8 +39,7 @@ void	*monitor_thread(void *arg)
 		i = 0;
 		while (i < sim->params.n_coders)
 		{
-			elapside = now_ms() - sim->coders[i].last_compile_start;
-			if (elapside > sim->params.time_to_burnout)
+			if ((now_ms() - sim->coders[i].last_compile_start) > sim->params.time_to_burnout)
 			{
 				log_state(sim, sim->coders[i].id, "burned out");
 				set_stop(sim);
