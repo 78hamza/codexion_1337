@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   pqueue.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hamzabouzian <hamzabouzian@student.42.f    +#+  +:+       +#+        */
+/*   By: hamzabouzian <hamzabouzian@student.42.fr>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 09:46:10 by hbouzian          #+#    #+#             */
-/*   Updated: 2026/04/28 14:47:14 by hamzabouzia      ###   ########.fr       */
+/*   Updated: 2026/04/28 14:47:14 by hamzabouzian     ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 

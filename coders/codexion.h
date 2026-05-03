@@ -99,4 +99,7 @@ void	*coder_thread(void *arg);
 // monitor.c
 void	*monitor_thread(void *arg);
 
+// init_utils.c
+int		init_entities(t_sim *sim, int i);
+
 #endif

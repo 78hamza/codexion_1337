@@ -9,24 +9,45 @@ static int	all_done(t_sim *sim)
 	i = 0;
 	while (i < sim->params.n_coders)
 	{
-		if (sim->coders[i].compile_count < sim->params.n_compiles)
+		if (sim->coders[i].compile_count
+			< sim->params.n_compiles)
 			return (0);
 		i++;
 	}
 	return (1);
 }
 
-static	void	set_stop(t_sim *sim)
+static void	set_stop(t_sim *sim)
 {
 	pthread_mutex_lock(&sim->stop_mtx);
 	sim->stop = 1;
 	pthread_mutex_unlock(&sim->stop_mtx);
 }
 
+static int	check_burnout(t_sim *sim)
+{
+	int	i;
+
+	i = 0;
+	while (i < sim->params.n_coders)
+	{
+		if ((now_ms()
+				- sim->coders[i].last_compile_start)
+			> sim->params.time_to_burnout)
+		{
+			log_state(sim, sim->coders[i].id,
+				"burned out");
+			set_stop(sim);
+			return (1);
+		}
+		i++;
+	}
+	return (0);
+}
+
 void	*monitor_thread(void *arg)
 {
 	t_sim	*sim;
-	int		i;
 
 	sim = (t_sim *)arg;
 	while (!sim_stopped(sim))
@@ -36,17 +57,8 @@ void	*monitor_thread(void *arg)
 			set_stop(sim);
 			break ;
 		}
-		i = 0;
-		while (i < sim->params.n_coders)
-		{
-			if ((now_ms() - sim->coders[i].last_compile_start) > sim->params.time_to_burnout)
-			{
-				log_state(sim, sim->coders[i].id, "burned out");
-				set_stop(sim);
-				return (NULL);
-			}
-			i++;
-		}
+		if (check_burnout(sim))
+			return (NULL);
 		usleep(1000);
 	}
 	return (NULL);
