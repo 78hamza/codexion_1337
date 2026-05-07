@@ -158,7 +158,7 @@ bad=$(echo "$out" | grep -vP '^\d+ \d+ (has taken a dongle|is compiling|is debug
 section "10. SCHEDULERS COMPARED"
 
 out_fifo=$(timeout 10 $BINARY 4 1500 100 100 100 3 50 fifo 2>&1)
-out_edf=$(timeout 10 $BINARY 4 1500 100 100 100 3 50 edf 2>&1)
+out_edf=$(timeout 10 $BINARY 4 360 100 100 100 3 50 edf 2>&1)
 ! has "$out_fifo" "burned out" && pass "FIFO: 4 coders no burnout" || fail "FIFO: unexpected burnout"
 ! has "$out_edf"  "burned out" && pass "EDF:  4 coders no burnout" || fail "EDF: unexpected burnout"
 
