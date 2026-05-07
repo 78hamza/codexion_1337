@@ -44,6 +44,7 @@ void	acquire_dongle(t_dongle *d, t_coder *c,
 
 	e.coder_id = c->id;
 	e.key = key;
+	e.order = sim->enqueue_order++;
 	pthread_mutex_lock(&d->mtx);
 	pq_push(&d->waiters, e);
 	while (!sim_stopped(sim))

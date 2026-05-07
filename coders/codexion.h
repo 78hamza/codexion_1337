@@ -26,6 +26,7 @@ typedef struct	s_entry
 {
 	int		coder_id;
 	long	key;
+	long	order;
 }				t_entry;
 
 // min-heap priority queue
@@ -66,8 +67,10 @@ struct			s_sim
 	t_coder			*coders;
 	t_dongle		*dongles;
 	volatile int	stop;
+	long			enqueue_order;
 	pthread_mutex_t	log_mtx;
 	pthread_mutex_t	stop_mtx;
+	pthread_mutex_t	order_mtx;
 	long			start_ms;
 };
 

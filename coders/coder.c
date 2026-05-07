@@ -56,6 +56,7 @@ static void	do_compile(t_coder *c)
 	get_dongle_indices(c, &first, &second);
 	key = get_key(c);
 	acquire_dongle(&sim->dongles[first], c, sim, key);
+	
 	if (sim_stopped(sim))
 		return ;
 	if (first != second)
