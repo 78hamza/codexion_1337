@@ -6,6 +6,7 @@ SRCDIR   = coders
 SRCS     = $(SRCDIR)/main.c    \
            $(SRCDIR)/init.c    \
            $(SRCDIR)/init_utils.c \
+           $(SRCDIR)/scheduler.c \
            $(SRCDIR)/utils.c   \
            $(SRCDIR)/pqueue.c  \
            $(SRCDIR)/dongle.c  \

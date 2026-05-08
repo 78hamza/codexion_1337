@@ -51,23 +51,26 @@ static void	do_compile(t_coder *c)
 	int		first;
 	int		second;
 	long	key;
+	long	arrival;
 
 	sim = c->sim;
 	get_dongle_indices(c, &first, &second);
+	arrival = now_ms();
 	key = get_key(c);
-	acquire_dongle(&sim->dongles[first], c, sim, key);
-	
+	scheduler_enter(sim, c, key, arrival);
+	acquire_dongle(&sim->dongles[first], c, sim);
 	if (sim_stopped(sim))
 		return ;
 	if (first != second)
 	{
-		acquire_dongle(&sim->dongles[second], c, sim, key);
+		acquire_dongle(&sim->dongles[second], c, sim);
 		if (sim_stopped(sim))
 		{
 			release_dongles(sim, &first, &second);
 			return ;
 		}
 	}
+	scheduler_leave(sim);
 	log_state(sim, c->id, "is compiling");
 	update_and_sleep(c, sim);
 	if (first != second)

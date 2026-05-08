@@ -37,16 +37,14 @@ static void	make_deadline(struct timespec *ts, long ms)
 }
 
 void	acquire_dongle(t_dongle *d, t_coder *c,
-			t_sim *sim, long key)
+			t_sim *sim)
 {
 	t_entry			e;
 	struct timespec	deadline;
 
 	e.coder_id = c->id;
-	e.key = key;
-	pthread_mutex_lock(&sim->order_mtx);
-	e.order = sim->enqueue_order++;
-	pthread_mutex_unlock(&sim->order_mtx);
+	e.key = 0;
+	e.secondary_key = 0;
 	pthread_mutex_lock(&d->mtx);
 	pq_push(&d->waiters, e);
 	while (!sim_stopped(sim))
@@ -62,6 +60,8 @@ void	acquire_dongle(t_dongle *d, t_coder *c,
 		pq_pop(&d->waiters);
 		d->owner = c->id;
 	}
+	else
+		pq_pop(&d->waiters);
 	pthread_mutex_unlock(&d->mtx);
 	if (!sim_stopped(sim))
 		log_state(sim, c->id, "has taken a dongle");

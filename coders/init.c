@@ -6,7 +6,7 @@
 /*   By: hamzabouzian <hamzabouzian@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/01 18:24:19 by hbouzian          #+#    #+#             */
-/*   Updated: 2026/05/08 17:04:01 by hamzabouzia      ###   ########.fr       */
+/*   Updated: 2026/05/08 18:54:37 by hamzabouzia      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,6 +73,9 @@ int	init_sim(t_sim *sim, int ac, char **av)
 	pthread_cond_init(&sim->sched_cond, NULL);
 	pthread_mutex_init(&sim->log_mtx, NULL);
 	pthread_mutex_init(&sim->stop_mtx, NULL);
+	if (pq_init(&sim->sched_queue, sim->params.n_coders) != 0)
+		return (fprintf(stderr, "ERROR: sched pq_init failed.\n"), 1);
+	sim->active_coder = -1;
 	i = 0;
 	while (i < sim->params.n_coders)
 	{
@@ -99,7 +102,7 @@ void	free_sim(t_sim *sim)
 	pthread_mutex_destroy(&sim->stop_mtx);
 	pthread_mutex_destroy(&sim->order_mtx);
 	pthread_mutex_destroy(&sim->sched_mtx);
-	pthread_mutex_destroy(&sim->sched_cond);
+	pthread_cond_destroy(&sim->sched_cond);
 	pq_free(&sim->sched_queue);
 	free(sim->coders);
 	free(sim->dongles);

@@ -26,7 +26,7 @@ typedef struct	s_entry
 {
 	int		coder_id;
 	long	key;
-	long	order;
+	long	secondary_key;
 }				t_entry;
 
 // min-heap priority queue
@@ -73,7 +73,7 @@ struct			s_sim
 	pthread_mutex_t	order_mtx;
 	pthread_mutex_t	sched_mtx;
 	pthread_cond_t	sched_cond;
-	int				active_coders;
+	int				active_coder;
 	t_pqueue		sched_queue;
 	long			start_ms;
 };
@@ -97,7 +97,7 @@ int		init_sim(t_sim *sim, int ac, char **av);
 void	free_sim(t_sim *sim);
 
 // dongle.c
-void	acquire_dongle(t_dongle *d, t_coder *c, t_sim *sim, long key);
+void	acquire_dongle(t_dongle *d, t_coder *c, t_sim *sim);
 void	release_dongle(t_dongle *d, t_sim *sim);
 
 // coder.c
@@ -110,7 +110,7 @@ void	*monitor_thread(void *arg);
 int		init_entities(t_sim *sim, int i);
 int		entry_less(t_entry a, t_entry b);
 
-void	scheduler_enter(t_sim *sim, t_coder *c, long key);
+void	scheduler_enter(t_sim *sim, t_coder *c, long key, long arrival);
 void	scheduler_leave(t_sim *sim);
 
 #endif

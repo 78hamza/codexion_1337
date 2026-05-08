@@ -30,8 +30,8 @@ void	pq_push(t_pqueue *pq, t_entry e)
 		return ;
 	}
 	pq->heap[pq->size] = e;
-	sift_up(pq, pq->size);
 	pq->size++;
+	sift_up(pq, pq->size - 1);
 }
 
 t_entry	pq_peek(t_pqueue *pq)

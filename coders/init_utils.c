@@ -22,5 +22,5 @@ int	entry_less(t_entry a, t_entry b)
 		return (1);
 	if (a.key > b.key)
 		return (0);
-	return (a.order < b.order);
+	return (a.secondary_key < b.secondary_key);
 }
