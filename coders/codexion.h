@@ -71,6 +71,10 @@ struct			s_sim
 	pthread_mutex_t	log_mtx;
 	pthread_mutex_t	stop_mtx;
 	pthread_mutex_t	order_mtx;
+	pthread_mutex_t	sched_mtx;
+	pthread_cond_t	sched_cond;
+	int				active_coders;
+	t_pqueue		sched_queue;
 	long			start_ms;
 };
 
@@ -105,5 +109,8 @@ void	*monitor_thread(void *arg);
 // init_utils.c
 int		init_entities(t_sim *sim, int i);
 int		entry_less(t_entry a, t_entry b);
+
+void	scheduler_enter(t_sim *sim, t_coder *c, long key);
+void	scheduler_leave(t_sim *sim);
 
 #endif
