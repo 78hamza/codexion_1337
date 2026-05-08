@@ -104,5 +104,6 @@ void	*monitor_thread(void *arg);
 
 // init_utils.c
 int		init_entities(t_sim *sim, int i);
+int		entry_less(t_entry a, t_entry b);
 
 #endif

@@ -8,7 +8,7 @@ void	sift_up(t_pqueue *pq, int i)
 	while (i > 0)
 	{
 		parent = (i - 1) / 2;
-		if (pq->heap[parent].key <= pq->heap[i].key)
+		if (entry_less(pq->heap[parent], pq->heap[i]))
 			break ;
 		tmp = pq->heap[parent];
 		pq->heap[parent] = pq->heap[i];
@@ -30,10 +30,10 @@ void	sift_down(t_pqueue *pq, int i)
 		right = (i * 2) + 2;
 		smallest = i;
 		if (left < pq->size
-			&& pq->heap[left].key < pq->heap[smallest].key)
+			&& entry_less(pq->heap[left], pq->heap[smallest]))
 			smallest = left;
 		if (right < pq->size
-			&& pq->heap[right].key < pq->heap[smallest].key)
+			&& entry_less(pq->heap[right], pq->heap[smallest]))
 			smallest = right;
 		if (smallest == i)
 			break ;

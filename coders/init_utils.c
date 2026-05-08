@@ -15,3 +15,12 @@ int		init_entities(t_sim *sim, int i)
 		return (fprintf(stderr, "ERROR: pq_init failed.\n"), 1);
 	return (0);
 }
+
+int	entry_less(t_entry a, t_entry b)
+{
+	if (a.key < b.key)
+		return (1);
+	if (a.key > b.key)
+		return (0);
+	return (a.order < b.order);
+}

@@ -6,7 +6,7 @@
 /*   By: hamzabouzian <hamzabouzian@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/01 18:24:19 by hbouzian          #+#    #+#             */
-/*   Updated: 2026/05/03 13:05:03 by hamzabouzia      ###   ########.fr       */
+/*   Updated: 2026/05/07 18:51:58 by hamzabouzia      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,6 +68,7 @@ int	init_sim(t_sim *sim, int ac, char **av)
 	sim->dongles = malloc(sim->params.n_coders * sizeof(t_dongle));
 	if (!sim->coders || !sim->dongles)
 		return (fprintf(stderr, "ERROR: malloc failed.\n"), 1);
+	pthread_mutex_init(&sim->order_mtx, NULL);
 	pthread_mutex_init(&sim->log_mtx, NULL);
 	pthread_mutex_init(&sim->stop_mtx, NULL);
 	i = 0;
@@ -94,6 +95,7 @@ void	free_sim(t_sim *sim)
 	}
 	pthread_mutex_destroy(&sim->log_mtx);
 	pthread_mutex_destroy(&sim->stop_mtx);
+	pthread_mutex_destroy(&sim->order_mtx);
 	free(sim->coders);
 	free(sim->dongles);
 }
