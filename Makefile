@@ -5,7 +5,9 @@ CFLAGS   = -Wall -Wextra -Werror -pthread
 SRCDIR   = coders
 SRCS     = $(SRCDIR)/main.c    \
            $(SRCDIR)/init.c    \
-           $(SRCDIR)/init_utils.c \
+           $(SRCDIR)/utils2.c \
+           $(SRCDIR)/utils3.c \
+           $(SRCDIR)/utils4.c \
            $(SRCDIR)/scheduler.c \
            $(SRCDIR)/utils.c   \
            $(SRCDIR)/pqueue.c  \

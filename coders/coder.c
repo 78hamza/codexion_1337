@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   coder.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: hbouzian <hbouzian@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/05/09 02:07:55 by hbouzian          #+#    #+#             */
+/*   Updated: 2026/05/09 02:33:42 by hbouzian         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "codexion.h"
 
 static long	get_key(t_coder *c)
@@ -6,8 +18,10 @@ static long	get_key(t_coder *c)
 
 	sim = c->sim;
 	if (sim->params.use_edf)
+	{
 		return (c->last_compile_start
 			+ sim->params.time_to_burnout);
+	}
 	return (now_ms());
 }
 
@@ -32,44 +46,20 @@ static void	get_dongle_indices(t_coder *c, int *first, int *second)
 	}
 }
 
-void	release_dongles(t_sim *sim, int *first, int *second)
-{
-	release_dongle(&sim->dongles[*second], sim);
-	release_dongle(&sim->dongles[*first], sim);
-}
-
-void	update_and_sleep(t_coder *c, t_sim *sim)
-{
-	c->last_compile_start = now_ms();
-	c->compile_count++;
-	usleep(sim->params.time_to_compile * 1000);
-}
-
 static void	do_compile(t_coder *c)
 {
 	t_sim	*sim;
 	int		first;
 	int		second;
-	long	key;
-	long	arrival;
 
 	sim = c->sim;
 	get_dongle_indices(c, &first, &second);
-	arrival = now_ms();
-	key = get_key(c);
-	scheduler_enter(sim, c, key, arrival);
+	scheduler_enter(sim, c, get_key(c), now_ms());
 	acquire_dongle(&sim->dongles[first], c, sim);
 	if (sim_stopped(sim))
 		return ;
-	if (first != second)
-	{
-		acquire_dongle(&sim->dongles[second], c, sim);
-		if (sim_stopped(sim))
-		{
-			release_dongles(sim, &first, &second);
-			return ;
-		}
-	}
+	if (acquire_second_dongle(c, sim, first, second))
+		return ;
 	scheduler_leave(sim);
 	log_state(sim, c->id, "is compiling");
 	update_and_sleep(c, sim);

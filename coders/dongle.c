@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   dongle.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hbouzian <hbouzian@student.42.fr>           +#+  +:+       +#+        */
+/*   By: hbouzian <hbouzian@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/24 12:46:24 by hbouzian          #+#    #+#             */
-/*   Updated: 2026/04/24 12:46:25 by hbouzian         ###   ########.fr       */
+/*   Updated: 2026/05/09 02:32:40 by hbouzian         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,34 +27,34 @@ static int	cooldown_finished(t_dongle *d, t_sim *sim)
 		>= sim->params.dongle_cooldown);
 }
 
-static void	make_deadline(struct timespec *ts, long ms)
+static void	wait_for_dongle(t_dongle *d,
+				t_coder *c,
+				t_sim *sim,
+				struct timespec *deadline)
 {
-	struct timeval	tv;
-
-	gettimeofday(&tv, NULL);
-	ts->tv_sec = tv.tv_sec + (tv.tv_usec / 1000 + ms) / 1000;
-	ts->tv_nsec = ((tv.tv_usec / 1000 + ms) % 1000) * 1000000;
+	while (!sim_stopped(sim))
+	{
+		if (i_am_head(d, c)
+			&& cooldown_finished(d, sim)
+			&& d->owner == -1)
+			break ;
+		make_deadline(deadline, 2);
+		pthread_cond_timedwait(&d->cond,
+			&d->mtx, deadline);
+	}
 }
 
-void	acquire_dongle(t_dongle *d, t_coder *c,
+void	acquire_dongle(t_dongle *d,
+			t_coder *c,
 			t_sim *sim)
 {
 	t_entry			e;
 	struct timespec	deadline;
 
-	e.coder_id = c->id;
-	e.key = 0;
-	e.secondary_key = 0;
+	init_entry(&e, c);
 	pthread_mutex_lock(&d->mtx);
 	pq_push(&d->waiters, e);
-	while (!sim_stopped(sim))
-	{
-		if (i_am_head(d, c) && cooldown_finished(d, sim)
-			&& d->owner == -1)
-			break ;
-		make_deadline(&deadline, 2);
-		pthread_cond_timedwait(&d->cond, &d->mtx, &deadline);
-	}
+	wait_for_dongle(d, c, sim, &deadline);
 	if (!sim_stopped(sim))
 	{
 		pq_pop(&d->waiters);

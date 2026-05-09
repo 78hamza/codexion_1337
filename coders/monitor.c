@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   monitor.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: hbouzian <hbouzian@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/05/09 02:48:00 by hbouzian          #+#    #+#             */
+/*   Updated: 2026/05/09 02:19:01 by hbouzian         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "codexion.h"
 
 static int	all_done(t_sim *sim)
@@ -9,7 +21,8 @@ static int	all_done(t_sim *sim)
 	i = 0;
 	while (i < sim->params.n_coders)
 	{
-		if (sim->coders[i].compile_count < sim->params.n_compiles)
+		if (sim->coders[i].compile_count
+			< sim->params.n_compiles)
 			return (0);
 		i++;
 	}
@@ -26,6 +39,18 @@ static void	set_stop(t_sim *sim)
 	pthread_mutex_unlock(&sim->sched_mtx);
 }
 
+static int	has_burned_out(t_sim *sim, int i)
+{
+	if ((now_ms() - sim->coders[i].last_compile_start)
+		> sim->params.time_to_burnout)
+	{
+		log_state(sim, sim->coders[i].id, "burned out");
+		set_stop(sim);
+		return (1);
+	}
+	return (0);
+}
+
 static int	check_burnout(t_sim *sim)
 {
 	int	i;
@@ -33,13 +58,8 @@ static int	check_burnout(t_sim *sim)
 	i = 0;
 	while (i < sim->params.n_coders)
 	{
-		if ((now_ms() - sim->coders[i].last_compile_start)
-			> sim->params.time_to_burnout)
-		{
-			log_state(sim, sim->coders[i].id, "burned out");
-			set_stop(sim);
+		if (has_burned_out(sim, i))
 			return (1);
-		}
 		i++;
 	}
 	return (0);

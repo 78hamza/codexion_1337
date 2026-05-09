@@ -3,57 +3,54 @@
 /*                                                        :::      ::::::::   */
 /*   init.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hamzabouzian <hamzabouzian@student.42.f    +#+  +:+       +#+        */
+/*   By: hbouzian <hbouzian@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/01 18:24:19 by hbouzian          #+#    #+#             */
-/*   Updated: 2026/05/08 18:54:37 by hamzabouzia      ###   ########.fr       */
+/*   Updated: 2026/05/09 02:37:24 by hbouzian         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-static int	is_valid_int(char *s)
+static int	fill_params(t_params *p, char **av)
 {
-	int	i;
-
-	if (!s || !s[0])
-		return (0);
-	i = 0;
-	while (s[i])
-	{
-		if (s[i] < '0' || s[i] > '9')
-			return (0);
-		i++;
-	}
-	return (1);
-}
-
-static int	parse_params(t_params *p, int ac, char **av)
-{
-	if (ac != 9)
-		return (fprintf(stderr,
-				"USAGE: codexion N ttb ttc ttd ttr ncr dc scheduler\n"), 1);
-	if (!is_valid_int(av[1]) || !is_valid_int(av[2])
-		|| !is_valid_int(av[3]) || !is_valid_int(av[4])
-		|| !is_valid_int(av[5]) || !is_valid_int(av[5])
-		|| !is_valid_int(av[6]) || !is_valid_int(av[7]))
-		return (fprintf(stderr, "ERROR: Invalid arguments\n"), 1);
-	if (strcmp(av[8], "fifo") != 0 && strcmp(av[8], "edf") != 0)
-		return (fprintf(stderr,
-				"ERROR: scheduler must fifo or edf in lower case!\n"), 1);
 	p->n_coders = atoi(av[1]);
 	p->time_to_burnout = atoi(av[2]);
 	p->time_to_compile = atoi(av[3]);
 	p->time_to_debug = atoi(av[4]);
 	p->time_to_refactor = atoi(av[5]);
 	p->n_compiles = atoi(av[6]);
-	if (p->n_compiles == 0)
-			return (fprintf(stderr, "n_compile must > 0!\n"), 1);
 	p->dongle_cooldown = atoi(av[7]);
-	if (strcmp(av[8], "edf") == 0)
-		p->use_edf = 1;
-	else if (strcmp(av[8], "fifo") == 0)
-		p->use_edf = 0;
+	if (p->n_compiles == 0)
+		return (fprintf(stderr, "n_compile must > 0!\n"), 1);
+	return (parse_scheduler(p, av[8]));
+}
+
+static int	parse_params(t_params *p, int ac, char **av)
+{
+	if (ac != 9)
+	{
+		fprintf(stderr,
+			"USAGE: codexion N ttb ttc ttd ttr ncr dc scheduler\n");
+		return (1);
+	}
+	if (!check_args(av))
+		return (fprintf(stderr, "ERROR: Invalid arguments\n"), 1);
+	return (fill_params(p, av));
+}
+
+static int	init_mutexes(t_sim *sim)
+{
+	pthread_mutex_init(&sim->order_mtx, NULL);
+	pthread_mutex_init(&sim->sched_mtx, NULL);
+	pthread_cond_init(&sim->sched_cond, NULL);
+	pthread_mutex_init(&sim->log_mtx, NULL);
+	pthread_mutex_init(&sim->stop_mtx, NULL);
+	if (pq_init(&sim->sched_queue, sim->params.n_coders) != 0)
+	{
+		fprintf(stderr, "ERROR: sched pq_init failed.\n");
+		return (1);
+	}
 	return (0);
 }
 
@@ -68,13 +65,8 @@ int	init_sim(t_sim *sim, int ac, char **av)
 	sim->dongles = malloc(sim->params.n_coders * sizeof(t_dongle));
 	if (!sim->coders || !sim->dongles)
 		return (fprintf(stderr, "ERROR: malloc failed.\n"), 1);
-	pthread_mutex_init(&sim->order_mtx, NULL);
-	pthread_mutex_init(&sim->sched_mtx, NULL);
-	pthread_cond_init(&sim->sched_cond, NULL);
-	pthread_mutex_init(&sim->log_mtx, NULL);
-	pthread_mutex_init(&sim->stop_mtx, NULL);
-	if (pq_init(&sim->sched_queue, sim->params.n_coders) != 0)
-		return (fprintf(stderr, "ERROR: sched pq_init failed.\n"), 1);
+	if (init_mutexes(sim) != 0)
+		return (1);
 	sim->active_coder = -1;
 	i = 0;
 	while (i < sim->params.n_coders)
